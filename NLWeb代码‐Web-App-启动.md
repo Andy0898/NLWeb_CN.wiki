@@ -91,7 +91,18 @@ def setup_middleware(app):
 ## 3. **路由处理**:
    - 路由处理程序在 `setup_routes(app)` 中定义。每个路由对应一个特定的 URL 路径和 HTTP 方法（如 GET、POST）。
    - 当请求到达时，`aiohttp` 会根据请求的路径和方法找到相应的处理函数。
-
+```
+def setup_routes(app):
+    """Setup all routes for the application"""
+    setup_static_routes(app) ## 静态页面路由
+    setup_api_routes(app) ## web请求 api接口路由
+    setup_health_routes(app) ## 健康检查路由
+    setup_mcp_routes(app) ## mcp 请求路由
+    
+    # TODO: Add these as we implement them
+    # setup_oauth_routes(app)
+    # setup_conversation_routes(app)
+```
 ## 4. **响应客户端**:
    - 处理程序执行完毕后，会返回一个响应对象，`aiohttp` 会将其发送回客户端。
    - 服务器会根据请求的处理结果生成相应的 HTTP 响应，包括状态码、响应头和响应体。
