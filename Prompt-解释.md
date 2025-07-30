@@ -1,3 +1,4 @@
+# <Item>
 1. 检测不相关查询提示词-DetectIrrelevantQueryPrompt 
 > 用户正在查询包含有关{site.itemType}信息的网站{request.site}。
 该网站与用户的查询是否完全毫不相关？
@@ -248,6 +249,11 @@
   }
 </returnStruc>
 ```
+# <Recipe>
+* DetectMemoryRequestPrompt
+* ItemMatchingPrompt
+* RankingPrompt
+# <RealEstate>
 19. 所需信息提示词 - RequiredInfoPrompt
 >回答用户的查询需要位置和价格范围。
 你从这次查询、之前的查询、上下文或关于用户的记忆中获取到这些信息了吗？
@@ -260,6 +266,7 @@
   }
 </returnStruc>
 ```
+# <Item>
 20. 集成基础提示词 - EnsembleBasePrompt
 >基于用户的请求：“{request.query}”
 我搜索了：{ensemble.queries}
@@ -454,4 +461,15 @@
   }
 </returnStruc>
 ```
-
+# <Statistics>
+* DetectItemTypePrompt
+* RankingPrompt
+>根据与用户关于人口或经济指标问题的相关性，为以下统计数据点分配0到100之间的分数。用户的问题是：“{request.query}”。数据点是：“{item.description}”。
+```
+<returnStruc>
+  {
+    "score": "integer between 0 and 100",
+    "description": "short description of the data point"
+  }
+</returnStruc>
+```
