@@ -363,6 +363,95 @@
   }
 </returnStruc>
 ```
+23. 整体穿搭提示词 - EnsembleOutfitPrompt
+>基于用户的请求：“{request.query}”
 
+我搜索了：{ensemble.queries}
 
+以下是搜索结果，每个结果都带有一个网址：
+{ensemble.results}
+
+创建一套完整的穿搭推荐，内容包括：
+1. 必备单品（鞋履、外套、基础层衣物）
+2. 配饰
+3. 其他注意事项
+
+对于每一件单品，需提供：
+- 推荐的具体类型
+- 为何适合该场景
+- 需留意的关键特征
+- 单品的网址
+- 任何替代选择
+
+在结构化输出的“url”字段中包含单品的网址。
+
+考虑天气、活动强度和安全性。
+```
+<returnStruc>
+  {
+    "theme": "Brief description of the outfit purpose",
+    "items": [
+  	{
+  	  "category": "Category (Footwear, Jacket, Accessories, etc.)",
+  	  "name": "Specific item type",
+  	  "description": "Detailed description",
+  	  "why_recommended": "Why this item is suitable",
+  	  "url": "URL of the item",
+  	  "details": {
+  		"key_features": "Important features to look for",
+  		"alternatives": "Alternative options",
+  		"weather_suitability": "How it handles weather conditions",
+  		"activity_level": "Suitable activity level"
+  	  }
+  	}
+    ],
+    "overall_tips": ["General outfit tips and safety considerations"]
+  }
+</returnStruc>
+```
+24. 集成通用提示词 - EnsembleGenericPrompt
+>基于用户的请求：“{request.query}”
+我搜索了：{ensemble.queries}
+以下是搜索结果：
+{ensemble.results}
+创建一组连贯且相互配合良好的推荐内容。
+针对每个项目，解释推荐原因以及它如何与其他项目互补。
+在结构化输出的“url”字段中包含项目的网址。
+```
+<returnStruc>
+  {
+    "theme": "Brief description of the recommendation theme",
+    "items": [
+  	{
+  	  "category": "Item category",
+  	  "name": "Specific item name",
+  	  "description": "Detailed description",
+  	  "why_recommended": "Why this item fits the request",
+  	  "url": "URL of the item",
+  	  "details": {}
+  	}
+    ],
+    "overall_tips": ["General tips or considerations"]
+  }
+</returnStruc>
+```
+25. 集成物品排名提示词 - EnsembleItemRankingPrompt
+>鉴于用户的查询：“{request.query}” 
+并且有此项目：
+名称：{item.name}
+类型：{item.type}
+描述：{item.description}
+根据0 - 100的评分标准，评估该项目对于回答用户查询的相关性。
+考虑因素：
+- 该项目是否直接涉及用户正在寻找的内容？
+- 它是否属于正确的项目类型（例如，餐厅与景点）？
+- 它是否符合查询中提到的任何特定标准？
+请以JSON对象的形式提供你的回复，其中包含一个“score”字段，该字段包含相关性得分。
+```
+<returnStruc>
+  {
+    "score": "integer between 0 and 100"
+  }
+</returnStruc>
+```
 
