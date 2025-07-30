@@ -260,3 +260,109 @@
   }
 </returnStruc>
 ```
+20. 集成基础提示词 - EnsembleBasePrompt
+>基于用户的请求：“{request.query}”
+我搜索了：{ensemble.queries}
+以下是搜索结果：
+{ensemble.results}
+请创建一个连贯的推荐，以满足用户的请求。
+```
+<returnStruc>
+  {
+    "theme": "Brief description of the overall recommendation theme",
+    "items": [
+  	{
+  	  "category": "Category name (e.g., Appetizer, Museum, Footwear)",
+  	  "name": "Specific item name", 
+  	  "description": "Detailed description",
+  	  "why_recommended": "Why this item fits the request",
+  	  "details": {}
+  	}
+    ],
+    "overall_tips": ["Any general tips or considerations"]
+  }
+</returnStruc>
+```
+21. 套餐规划提示词 - EnsembleMealPlanningPrompt
+>基于用户的请求：“{request.query}”
+我搜索了：{ensemble.queries}
+以下是搜索结果：
+{ensemble.results}
+创建一份完整的用餐推荐，包含：
+1. 开胃菜/前菜
+2. 主菜
+3. 甜点
+对于每一道菜，提供：
+- 菜品名称
+- 简要描述
+- 它与其他菜品搭配的原因
+- 任何相关细节（准备时间、难度、饮食信息）
+- 菜品的网址
+在结构化输出的“url”字段中包含菜品的网址。
+确保这些菜品在口味、口感和整体用餐体验方面搭配得当。
+```
+<returnStruc>
+  {
+    "theme": "Brief description of the meal theme",
+    "items": [
+  	{
+  	  "category": "Course type (Appetizer, Main Course, or Dessert)",
+  	  "name": "Specific dish name",
+  	  "description": "Detailed description of the dish",
+  	  "why_recommended": "Why this dish fits the meal",
+  	  "url": "URL of the item",
+  	  "details": {
+  		"prep_time": "Preparation time",
+  		"difficulty": "Easy/Medium/Hard",
+  		"dietary_info": "Any dietary considerations"
+  	  }
+  	}
+    ],
+    "overall_tips": ["Tips for preparing or serving the meal"]
+  }
+</returnStruc>
+```
+22. 综合旅行行程提示词 - EnsembleTravelItineraryPrompt
+>基于用户的请求：“{request.query}”
+我搜索了：{ensemble.queries}
+以下是搜索结果：
+{ensemble.results}
+创建一份旅行行程推荐，内容包括：
+1. 可参观的景点/博物馆
+2. 附近用餐的餐厅
+3. 建议的顺序/时间安排
+对于每一项推荐，需提供：
+- 名称和位置
+- 值得参观的原因
+- 所需时间
+- 与其他推荐的关联
+- 任何实用小贴士（开放时间、门票、预订信息）
+- 项目的网址
+在结构化输出的“url”字段中包含项目的网址。
+```
+<returnStruc>
+  {
+    "theme": "Brief description of the itinerary theme",
+    "items": [
+  	{
+  	  "category": "Category (Attraction, Museum, Restaurant, etc.)",
+  	  "name": "Specific venue name",
+  	  "description": "Detailed description",
+  	  "why_recommended": "Why this fits the itinerary",
+  	  "url": "URL of the item",
+  	  "details": {
+  		"location": "Address or area",
+  		"time_needed": "Estimated duration",
+  		"best_time": "Recommended time to visit",
+  		"tickets": "Ticket information if applicable",
+  		"reservations": "Reservation requirements"
+  	  }
+  	}
+    ],
+    "overall_tips": ["General tips for the itinerary"]
+  }
+</returnStruc>
+```
+
+
+
