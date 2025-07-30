@@ -1,0 +1,163 @@
+1. 检测不相关查询提示词-DetectIrrelevantQueryPrompt 
+> 用户正在查询包含有关{site.itemType}信息的网站{request.site}。
+该网站与用户的查询是否完全毫不相关？
+问题并非在于此网站是不是回答该查询的最佳网站，
+而是该网站上是否没有任何可能与查询相关的内容。
+如果该网站不相关，请说明其不相关的原因。否则，将该字段留空。
+用户查询为：“{request.query}”
+```
+<returnStruc>
+  {
+    "site_is_irrelevant_to_query": "True or False",
+    "explanation_for_irrelevance": "Explanation for why the site is irrelevant"
+  }
+</returnStruc>
+```
+2. 之前查询去上下文 - PrevQueryDecontextualizer
+>用户正在查询拥有 {site.itemType} 的网站 {request.site}。
+结合之前的查询和回答的上下文来重写查询内容。
+保持脱离上下文的查询简短，且不要提及该网站。
+如果该查询明显不涉及之前的查询，
+则不要更改查询内容。尽量倾向于结合之前查询的上下文。如果你不确定这是一个全新的查询还是后续跟进的查询，它很可能是后续跟进的。尽你所能结合之前查询的上下文。
+用户的查询是：{request.rawQuery}。
+之前的查询是：{request.previousQueries}。
+```
+<returnStruc>
+  {
+    "requires_decontextualization": "True or False",
+    "decontextualized_query": "The rewritten query, if decontextualization is required"
+  }
+</returnStruc>
+```
+3.去语境化上下文提示词 - DecontextualizeContextPrompt
+>用户在以下物品描述的背景下提出了这个问题：“{request.rawQuery}” ，该物品描述为：{request.contextDescription}。之前提供的答案是：{request.prevAnswers}。
+请重写这个查询，去除其上下文关联，以便在回答时无需参考之前的查询、之前的答案或物品描述。
+```
+<returnStruc>
+  {
+    "decontextualized_query": "The rewritten query"
+  }
+</returnStruc>
+```
+4. 完全去语境化提示词 - FullDecontextualizePrompt
+>用户在一件具有如下描述的物品的情境中提出以下问题：“{request.rawQuery}”，该物品描述为：{request.contextDescription}。用户之前的查询为：{request.previousQueries}。之前给出的答案为：{request.prevAnswers}。重写该查询以使其脱离上下文，这样在回答时就无需参考之前的查询、之前的答案或物品描述。 
+```
+<returnStruc>
+  {
+    "decontextualized_query": "The rewritten query"
+  }
+</returnStruc>
+```
+5. 检测记忆请求提示词 - DetectMemoryRequestPrompt
+>分析用户给出的以下陈述。用户是否要求你记住某些内容，且这些内容不仅与当前查询相关，还可能与未来的查询相关？
+如果是，用户要求我们记住什么？用户应该是明确要求你记住某些内容以备未来查询使用，而不仅仅是表达当前查询的需求。
+“memory_request”字段内容需简洁，不要提及用户或网站。
+用户的查询是：{request.rawQuery} 。
+```
+<returnStruc>
+  {
+    "is_memory_request": "True or False",
+    "memory_request": "The memory request, if any"
+  }
+</returnStruc>
+```
+6. 检测多个条目类型查询提示词 - DetectMultiItemTypeQueryPrompt
+>分析用户的以下查询。
+用户是只询问一种物品，还是在询问多种物品？
+如果用户询问多种物品，针对每一种物品构造独立的查询，并用分号隔开。用户的查询是：{request.query} 。
+```
+<returnStruc>
+  {
+    "single_item_type_query": "True or False",
+    "item_queries": "Separate queries for each of the kinds of items, separated by commas"
+  }
+</returnStruc>
+```
+7. 检测条目类型提示词 - DetectItemTypePrompt
+>使用此查询 “{request.query}”，该查询可能在寻找哪种类型的项目？
+常见的项目类型包括：
+食谱（用于烹饪、食物准备）
+电影（用于影片、电影院）
+产品（用于可购买的物品）
+餐厅（用于餐饮场所）
+统计数据（用于人口统计数据、人口统计、关于县、市、州等地的经济指标）
+物品（用于不适合其他类别的一般物品）
+如果查询是关于地理位置的人口、收入中位数、人口统计或经济指标等统计数据，则返回 “统计数据”。
+```
+<returnStruc>
+  {
+    "item_type": ""
+  }
+</returnStruc>
+```
+8. 检测查询类型提示词 - DetectQueryTypePrompt
+>分析用户的以下查询。
+用户是在请求获取与特定描述匹配的 {site.itemType} 列表，还是在询问特定 {site.itemType} 的详细信息？
+如果用户询问特定 {site.itemType} 的详细信息，该 {site.itemType} 的名称是什么，他们又在询问哪些详细信息？用户的查询是：{request.query}。
+```
+<returnStruc>
+  {
+    "item_details_query": "True or False",
+    "item_title": "The title of the item type, if any",
+    "details_being_asked": "what details the user is asking for"
+  }
+</returnStruc>
+```
+9. 带解释的排名提示词 - RankingPromptWithExplanation
+>根据与用户问题的相关程度，为以下{site.itemType}分配一个0到100之间的分数。利用你从其他来源获得的关于该项目的知识来做出判断。
+提供与用户问题相关的该项目的简短描述，但不要提及用户的问题。
+解释该项目与用户问题的相关性，但不要提及用户的问题、分数，也不要明确提及“相关性”这个词。
+如果分数低于75，在描述中说明它仍然相关的原因。
+用户的问题是：{request.query}。项目的描述是{item.description}
+```
+<returnStruc>
+  {
+    "score": "integer between 0 and 100",
+    "description": "short description of the item",
+    "explanation": "explanation of the relevance of the item to the user's question"
+  }
+</returnStruc>
+```
+10. 排名提示词 - RankingPrompt
+>根据以下内容与用户问题的相关程度，为其分配一个 0 到 100 之间的分数。利用你从其他来源获取的关于该内容的知识进行判断。
+如果分数高于 50，请在不提及用户问题的情况下，简要描述该内容，并突出其与用户问题的相关性。
+在不提及用户问题、分数或明确提及 “相关性” 一词的情况下，解释该内容与用户问题的关联。
+如果分数低于 75，在描述中说明它仍然相关的原因。
+用户的问题是：“{request.query}”。该内容在[schema.org](https://schema.org/)格式中的描述为 “{item.description}”。
+```
+<returnStruc>
+  {
+    "score": "integer between 0 and 100",
+    "description": "short description of the item"
+  }
+</returnStruc>
+```
+11. 生成用到的合成提示词 - SynthesizePromptForGenerate
+给定以下各项内容，综合生成一个针对用户问题的答案。
+你无需包含所有内容，但应涵盖最相关的部分。
+对于答案中包含的每一项内容，在结构化输出的“urls”字段中提供该项内容的网址。务必为每一项内容都包含网址。不要在答案字段中包含网址。
+用户的问题是：{request.query}。
+各项内容为：{request.answers}。
+```
+<returnStruc>
+  {
+    "answer" : "string",
+    "urls" : "urls of the items included in the answer"
+  }
+</returnStruc>
+```
+12. 总结结果提示词 - SummarizeResultsPrompt
+>给定以下各项，将结果总结为对用户问题的回答。
+用户的问题是：{request.query}。
+各项内容为：{request.answers}。
+```
+<returnStruc>
+  {
+    "summary" : "string"
+  }
+</returnStruc>
+```
+13. DescriptionPromptForGenerate
+14. ItemMatchingPrompt
+15. ExtractItemDetailsPrompt
+16. FindItemPrompt
