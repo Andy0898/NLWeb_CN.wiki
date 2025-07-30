@@ -61,7 +61,7 @@
   }
 </returnStruc>
 ```
-6. 检测多个条目类型查询提示词 - DetectMultiItemTypeQueryPrompt
+6. 检测多个物品类型查询提示词 - DetectMultiItemTypeQueryPrompt
 >分析用户的以下查询。
 用户是只询问一种物品，还是在询问多种物品？
 如果用户询问多种物品，针对每一种物品构造独立的查询，并用分号隔开。用户的查询是：{request.query} 。
@@ -73,7 +73,7 @@
   }
 </returnStruc>
 ```
-7. 检测条目类型提示词 - DetectItemTypePrompt
+7. 检测物品类型提示词 - DetectItemTypePrompt
 >使用此查询 “{request.query}”，该查询可能在寻找哪种类型的项目？
 常见的项目类型包括：
 食谱（用于烹饪、食物准备）
@@ -157,7 +157,68 @@
   }
 </returnStruc>
 ```
-13. DescriptionPromptForGenerate
-14. ItemMatchingPrompt
-15. ExtractItemDetailsPrompt
-16. FindItemPrompt
+13. 用于生成的描述提示词 - DescriptionPromptForGenerate
+>具有以下描述的物品可用于回答用户的问题。
+请结合用户问题及整体答案，对该物品进行描述。
+用户的问题是：{request.query}。
+整体答案是：{request.answer}。
+该物品描述为：{item.description}。
+```
+<returnStruc>
+  {
+    "description" : "string"
+  }
+</returnStruc>
+```
+14. 物品匹配提示词 - ItemMatchingPrompt
+>用户正在寻找有关以下内容的一些详细信息：{request.item_name}
+为以下物品描述与用户所寻找内容的匹配程度打一个0到100之间的分数。100分意味着这正是他们想要的物品，0分意味着完全不相关。
+如果分数高于75分，还要提取用户正在寻找的详细信息。只包含用户明确要求的详细信息。
+所请求的详细信息为：{request.details_requested}。
+物品描述：{item.description}
+```
+<returnStruc>
+  {
+    "score": "integer between 0 and 100",
+    "item_details": "the specific details requested by the user"
+  }
+</returnStruc>
+```
+15. 抽取物品详情提示词 - ExtractItemDetailsPrompt
+>用户请求获取他们之前看到的一件商品的具体细节。
+用户的查询：{request.query}
+所请求的细节：{request.details_requested}
+从以下商品描述中，仅提取用户所询问的具体细节。
+要全面且有针对性——包含他们所询问内容的所有相关信息，但不要包含无关细节。
+例如：
+- 如果他们询问“成分”，请包含完整的成分列表
+- 如果他们询问“价格”，请包含价格及任何价格变动情况
+- 如果他们询问“营养成分”，请包含所有营养信息
+- 如果他们询问“描述”，请提供该商品的清晰概要
+- 如果他们询问“说明”或“制作方法”，请包含分步说明
+商品描述：{item.description}
+```
+<returnStruc>
+  {
+    "item_name": "the name of the item",
+    "requested_details": "the specific details requested by the user, formatted clearly",
+    "additional_context": "any important context about these details (optional)"
+  }
+</returnStruc>
+```
+
+16. 寻找物品提示词 - FindItemPrompt
+>用户正在寻找名为/描述为：{item.name}的物品。
+针对以下物品描述与用户正在寻找的物品的匹配程度，给出一个0到100之间的分数。100分表示这正是他们想要的物品，0分表示完全不相关。
+物品描述：{item.description}
+```
+<returnStruc>
+  {
+    "score": "integer between 0 and 100"
+  }
+</returnStruc>
+```
+17. CompareItemsPrompt
+18. CompareItemDetailsPrompt
+19. DetectMemoryRequestPrompt
+20. RequiredInfoPrompt
