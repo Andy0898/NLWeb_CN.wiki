@@ -218,7 +218,45 @@
   }
 </returnStruc>
 ```
-17. CompareItemsPrompt
-18. CompareItemDetailsPrompt
-19. DetectMemoryRequestPrompt
-20. RequiredInfoPrompt
+17. 物品对比提示词 - CompareItemsPrompt
+>用户正在寻找对具有以下描述的两个物品进行比较：
+      物品1：{request.item1_description} 
+      与
+      物品2：{request.item2_description} 
+      用户要求提供以下详细信息：{request.details_requested}
+      对这两个物品进行比较，突出差异和相似之处。
+      用户的查询是：{request.query}。
+```
+<returnStruc>
+  {
+    "comparison": "Comparison of the two items"
+  }
+</returnStruc>
+```
+18. 物品详细对比提示词 - CompareItemDetailsPrompt
+>用户正在寻找对具有以下描述的两个物品进行比较：
+      物品1：{request.item1_description} 
+      以及
+      物品2：{request.item2_description} 
+      用户要求提供以下细节：{request.details_requested}
+      对这两个物品进行比较，突出它们的差异和相似之处。
+      用户的查询是：{request.query}。
+```
+<returnStruc>
+  {
+    "comparison": "Comparison of the two items"
+  }
+</returnStruc>
+```
+19. 所需信息提示词 - RequiredInfoPrompt
+>回答用户的查询需要位置和价格范围。
+你从这次查询、之前的查询、上下文或关于用户的记忆中获取到这些信息了吗？
+用户的查询是：{request.query}。之前的查询是：{request.previousQueries}。
+```
+<returnStruc>
+  {
+    "required_info_found": "True or False",
+    "user_question": "Question to ask the user for the required information"
+  }
+</returnStruc>
+```
